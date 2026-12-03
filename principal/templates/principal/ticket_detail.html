@@ -1,0 +1,88 @@
+{% extends 'principal/base.html' %}
+
+{% block content %}
+<div class="container py-3">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <a href="{% url 'ticket_list' %}" class="btn btn-outline-secondary btn-sm shadow-sm">
+            <i class="bi bi-arrow-left me-1"></i> Volver al listado
+        </a>
+        <span class="badge bg-dark fs-6 px-3 py-2">Ticket ID: #{{ ticket.id }}</span>
+    </div>
+
+    <div class="row g-4">
+        <!-- Columna de Detalles Principales -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-3 mb-4">
+                <div class="card-header bg-dark text-white fw-bold py-3">
+                    <i class="bi bi-file-text me-2"></i> {{ ticket.titulo }}
+                </div>
+                <div class="card-body p-4">
+                    <h6 class="text-uppercase text-muted fw-bold small mb-2">Descripción del Incidente:</h6>
+                    <div class="p-3 bg-light rounded-3 text-secondary border mb-4" style="white-space: pre-line;">
+                        {{ ticket.descripcion }}
+                    </div>
+
+                    {% if ticket.imagen_adjunta %}
+                    <h6 class="text-uppercase text-muted fw-bold small mb-2"><i class="bi bi-paperclip me-1"></i> Evidencia Adjunta:</h6>
+                    <div class="text-center p-2 border rounded-3 bg-white">
+                        <img src="{{ ticket.imagen_adjunta.url }}" class="img-fluid rounded-2 shadow-sm mb-2" style="max-height: 400px;" alt="Evidencia ticket">
+                        <div class="mt-2">
+                            <a href="{{ ticket.imagen_adjunta.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-box-arrow-up-right me-1"></i> Abrir imagen completa
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Columna de Metadatos del Registro -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-header bg-secondary text-white fw-bold py-3">
+                    <i class="bi bi-info-circle me-2"></i> Información de Auditoría
+                </div>
+                <div class="card-body p-4">
+                    <div class="mb-3">
+                        <label class="text-muted small d-block">Solicitante (Trabajador):</label>
+                        <span class="fw-bold text-dark"><i class="bi bi-person-circle text-primary me-1"></i> {{ ticket.usuario.username }}</span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="text-muted small d-block">Fecha de Inicio del Problema:</label>
+                        <span class="fw-semibold text-dark">
+                            <i class="bi bi-calendar-event me-1 text-warning"></i>
+                            {% if ticket.fecha_inicio_incidencia %}
+                                {{ ticket.fecha_inicio_incidencia|date:"d/m/Y - H:i" }} hrs
+                            {% else %}
+                                No especificada
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="text-muted small d-block">Fecha Registro en Sistema:</label>
+                        <span class="fw-semibold text-dark"><i class="bi bi-clock-history me-1 text-secondary"></i> {{ ticket.fecha_creacion|date:"d/m/Y - H:i" }} hrs</span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="text-muted small d-block">Categoría:</label>
+                        <span class="badge bg-light text-dark border px-3 py-2">{{ ticket.categoria.nombre|default:"Sin asignar" }}</span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="text-muted small d-block">Prioridad:</label>
+                        <span class="badge bg-warning text-dark px-3 py-2">{{ ticket.prioridad.nombre }}</span>
+                    </div>
+
+                    <div class="mb-0">
+                        <label class="text-muted small d-block">Estado del Ticket:</label>
+                        <span class="badge bg-primary px-3 py-2">{{ ticket.estado.nombre }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

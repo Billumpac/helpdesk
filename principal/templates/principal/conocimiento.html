@@ -1,0 +1,67 @@
+{% extends 'principal/base.html' %}
+
+{% block content %}
+<!-- Encabezado de la Sección -->
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h2 class="fw-bold text-dark mb-1">
+            <i class="bi bi-shield-check text-success me-2"></i>Concientización en Ciberseguridad & TI
+        </h2>
+        <p class="text-muted small mb-0">Artículos educativos sobre seguridad de la información y buenas prácticas tecnológicas (ODS 4)</p>
+    </div>
+    <span class="badge bg-success bg-opacity-10 text-success border border-success px-3 py-2 rounded-pill">
+        <i class="bi bi-book-half me-1"></i> Base de Conocimiento
+    </span>
+</div>
+
+<!-- Grid de Artículos -->
+<div class="row g-4">
+    {% for articulo in articulos %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm border-0 rounded-3 overflow-hidden style-card-hover transition-all">
+            <!-- Header decorativo de la tarjeta -->
+            <div class="card-body p-4 d-flex flex-column">
+                <div class="d-flex align-items-start mb-3">
+                    <div class="bg-primary bg-opacity-10 text-primary rounded-3 p-3 me-3 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; min-width: 50px;">
+                        <i class="bi {{ articulo.icono_bootstrap|default:'bi-journal-bookmark' }} fs-3"></i>
+                    </div>
+                    <div>
+                        <span class="badge bg-info text-dark fw-semibold mb-1">
+                            {{ articulo.categoria_seguridad }}
+                        </span>
+                        <h5 class="card-title fw-bold text-dark mb-0 leading-tight">
+                            {{ articulo.titulo }}
+                        </h5>
+                    </div>
+                </div>
+
+                <!-- Contenido -->
+                <p class="card-text text-secondary small flex-grow-1 lh-base">
+                    {{ articulo.contenido }}
+                </p>
+
+                <!-- Pie de Tarjeta -->
+                <div class="pt-3 mt-3 border-top d-flex align-items-center justify-content-between text-muted extra-small">
+                    <span>
+                        <i class="bi bi-calendar3 me-1"></i>{{ articulo.fecha_publicacion|date:"d/m/Y" }}
+                    </span>
+                    <span class="text-primary fw-semibold">
+                        <i class="bi bi-shield-lock me-1"></i>Seguridad TI
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card shadow-sm border-0 rounded-3 p-5 text-center bg-white">
+            <div class="text-muted">
+                <i class="bi bi-journal-x fs-1 text-secondary mb-3 d-block"></i>
+                <h5 class="fw-bold text-dark">No hay artículos publicados</h5>
+                <p class="small mb-0">Actualmente no existen recursos educativos registrados en MariaDB.</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

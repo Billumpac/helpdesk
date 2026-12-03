@@ -1,0 +1,66 @@
+{% extends 'principal/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center style-login-wrapper mt-4 mb-5">
+    <div class="col-md-6 col-lg-4">
+        <!-- Tarjeta de Login -->
+        <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+            <!-- Encabezado con degradado y logo -->
+            <div class="card-header bg-dark text-white text-center py-4 border-0">
+                <div class="mb-2">
+                    <span class="bg-primary bg-opacity-20 p-3 rounded-circle d-inline-flex align-items-center justify-content-center">
+                        <i class="bi bi-shield-lock-fill text-primary fs-2"></i>
+                    </span>
+                </div>
+                <h4 class="fw-bold mb-1">Mesa de Ayuda TI</h4>
+                <p class="text-white-50 small mb-0">Ingresa tus credenciales para acceder</p>
+            </div>
+
+            <!-- Cuerpo del Formulario -->
+            <div class="card-body p-4 bg-white">
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    <!-- Campo Usuario -->
+                    <div class="mb-3">
+                        <label for="username" class="form-label fw-semibold text-secondary small">
+                            <i class="bi bi-person-fill me-1"></i>Usuario
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0 text-muted">
+                                <i class="bi bi-person"></i>
+                            </span>
+                            <input type="text" class="form-control bg-light border-start-0 ps-0" id="username" name="username" placeholder="Ej: admin_soporte" required autocomplete="username">
+                        </div>
+                    </div>
+
+                    <!-- Campo Contraseña -->
+                    <div class="mb-4">
+                        <label for="password" class="form-label fw-semibold text-secondary small">
+                            <i class="bi bi-key-fill me-1"></i>Contraseña
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0 text-muted">
+                                <i class="bi bi-lock"></i>
+                            </span>
+                            <input type="password" class="form-control bg-light border-start-0 ps-0" id="password" name="password" placeholder="••••••••" required autocomplete="current-password">
+                        </div>
+                    </div>
+
+                    <!-- Botón de Ingreso -->
+                    <button type="submit" class="btn btn-primary w-100 py-2.5 fw-bold shadow-sm rounded-3">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Ingresar al Sistema
+                    </button>
+                </form>
+            </div>
+
+            <!-- Pie de tarjeta / ODS badge -->
+            <div class="card-footer bg-light border-0 text-center py-3">
+                <span class="text-muted small">
+                    <i class="bi bi-shield-check text-success me-1"></i> Conexión Segura PBKDF2 & MariaDB
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends 'principal/base.html' %}
+
+{% block content %}
+<div class="container py-3">
+    <!-- Navbar / Menú Superior de Navegación del Sistema -->
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div class="d-flex align-items-center gap-3">
+            <h3 class="fw-bold mb-0 text-dark">
+                <i class="bi bi-ticket-perforated-fill text-primary me-2"></i>Mesa de Ayuda TI
+            </h3>
+            <a href="{% url 'ticket_list' %}" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold">
+                <i class="bi bi-list-task me-1"></i> Tickets
+            </a>
+            <a href="{% url 'conocimiento_list' %}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                <i class="bi bi-shield-check me-1"></i> Ciberseguridad & TI
+            </a>
+            <!-- Enlace a la Administración de Usuarios/Trabajadores -->
+            <a href="{% url 'usuario_list' %}" class="btn btn-sm btn-outline-dark rounded-pill px-3 fw-semibold">
+                <i class="bi bi-people-fill me-1"></i> Gestión de Trabajadores
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'ticket_create' %}" class="btn btn-success fw-bold shadow-sm rounded-3">
+                <i class="bi bi-plus-lg me-1"></i> Nuevo Ticket
+            </a>
+        </div>
+    </div>
+
+    <!-- Tabla Principal de Tickets con Botón de Detalle -->
+    <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+        <div class="card-body p-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th class="ps-3">#</th>
+                        <th>Título</th>
+                        <th>Categoría</th>
+                        <th>Prioridad</th>
+                        <th>Estado</th>
+                        <th>Usuario</th>
+                        <th>Fecha</th>
+                        <th class="text-end pe-3">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ticket in tickets %}
+                    <tr>
+                        <td class="ps-3 fw-bold">#{{ ticket.id }}</td>
+                        <td class="fw-semibold">{{ ticket.titulo }}</td>
+                        <td>
+                            <span class="badge bg-light text-dark border">
+                                <i class="bi bi-folder2 me-1"></i>{{ ticket.categoria.nombre|default:"General" }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if ticket.prioridad.nombre|lower == 'alta' %}
+                                <span class="badge bg-danger"><i class="bi bi-exclamation-triangle-fill me-1"></i>{{ ticket.prioridad.nombre }}</span>
+                            {% elif ticket.prioridad.nombre|lower == 'media' %}
+                                <span class="badge bg-warning text-dark"><i class="bi bi-dash-circle-fill me-1"></i>{{ ticket.prioridad.nombre }}</span>
+                            {% else %}
+                                <span class="badge bg-info text-dark"><i class="bi bi-arrow-down-circle-fill me-1"></i>{{ ticket.prioridad.nombre }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if ticket.estado.nombre|lower == 'abierto' %}
+                                <span class="badge bg-primary"><i class="bi bi-clock me-1"></i>{{ ticket.estado.nombre }}</span>
+                            {% else %}
+                                <span class="badge bg-success"><i class="bi bi-check-circle-fill me-1"></i>{{ ticket.estado.nombre }}</span>
+                            {% endif %}
+                        </td>
+                        <td><i class="bi bi-person me-1 text-secondary"></i>{{ ticket.usuario.username }}</td>
+                        <td><small class="text-muted">{{ ticket.fecha_creacion|date:"Y-m-d H:i" }}</small></td>
+                        <td class="text-end pe-3">
+                            <a href="{% url 'ticket_detail' ticket.id %}" class="btn btn-sm btn-outline-primary fw-semibold rounded-2 shadow-sm">
+                                <i class="bi bi-eye-fill me-1"></i> Ver detalle
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">No hay tickets registrados en MariaDB.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

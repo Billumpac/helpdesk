@@ -1,0 +1,99 @@
+{% extends 'principal/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center py-3">
+    <div class="col-md-8 col-lg-7">
+        <!-- Encabezado de la Sección -->
+        <div class="d-flex align-items-center mb-4">
+            <a href="{% url 'ticket_list' %}" class="btn btn-outline-secondary me-3 shadow-sm rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" title="Volver">
+                <i class="bi bi-arrow-left fs-5"></i>
+            </a>
+            <div>
+                <h2 class="fw-bold text-dark mb-0">Registrar Nuevo Ticket</h2>
+                <p class="text-muted small mb-0">Completa el formulario para ingresar tu requerimiento a MariaDB</p>
+            </div>
+        </div>
+
+        <!-- Tarjeta Principal del Formulario -->
+        <div class="card shadow-sm border-0 rounded-3 overflow-hidden">
+            <div class="card-header bg-dark text-white p-3 d-flex align-items-center">
+                <i class="bi bi-shield-plus text-primary fs-4 me-2"></i>
+                <h5 class="card-title mb-0 fw-semibold">Detalles del Incidente</h5>
+            </div>
+            <div class="card-body p-4">
+                <!-- Atributo enctype necesario para la subida de imágenes -->
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <!-- Título -->
+                    <div class="mb-3">
+                        <label for="titulo" class="form-label fw-bold text-secondary">
+                            <i class="bi bi-type me-1"></i>Título del Incidente
+                        </label>
+                        <input type="text" class="form-control form-control-lg fs-6" id="titulo" name="titulo" required placeholder="Ej: Falla en conexión a la red local">
+                    </div>
+                    
+                    <!-- Categoría y Prioridad -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="categoria" class="form-label fw-bold text-secondary">
+                                <i class="bi bi-folder2-open me-1"></i>Categoría
+                            </label>
+                            <select class="form-select" id="categoria" name="categoria">
+                                <option value="">Selecciona una opción...</option>
+                                {% for cat in categorias %}
+                                    <option value="{{ cat.id }}">{{ cat.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="prioridad" class="form-label fw-bold text-secondary">
+                                <i class="bi bi-exclamation-triangle me-1"></i>Prioridad
+                            </label>
+                            <select class="form-select" id="prioridad" name="prioridad">
+                                {% for prio in prioridades %}
+                                    <option value="{{ prio.id }}">{{ prio.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Fecha de Inicio del Incidente -->
+                    <div class="mb-3">
+                        <label for="fecha_inicio_incidencia" class="form-label fw-bold text-secondary">
+                            <i class="bi bi-clock-history me-1"></i>¿Cuándo comenzó el problema?
+                        </label>
+                        <input type="datetime-local" class="form-control" id="fecha_inicio_incidencia" name="fecha_inicio_incidencia">
+                    </div>
+
+                    <!-- Descripción -->
+                    <div class="mb-3">
+                        <label for="descripcion" class="form-label fw-bold text-secondary">
+                            <i class="bi bi-justify-left me-1"></i>Descripción Detallada
+                        </label>
+                        <textarea class="form-control" id="descripcion" name="descripcion" rows="4" required placeholder="Detalla los síntomas o mensajes de error observados..."></textarea>
+                    </div>
+
+                    <!-- Adjuntar Evidencia (Imágenes / Logs) -->
+                    <div class="mb-4">
+                        <label for="imagen_adjunta" class="form-label fw-bold text-secondary">
+                            <i class="bi bi-paperclip me-1"></i>Adjuntar Evidencia (Captura o Imagen)
+                        </label>
+                        <input type="file" class="form-control" id="imagen_adjunta" name="imagen_adjunta" accept="image/*">
+                    </div>
+
+                    <!-- Botones de Acción -->
+                    <div class="d-flex justify-content-between align-items-center pt-2">
+                        <a href="{% url 'ticket_list' %}" class="btn btn-outline-secondary px-4 fw-semibold">
+                            Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary px-4 fw-bold shadow-sm">
+                            <i class="bi bi-send-fill me-1"></i> Registrar Ticket
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

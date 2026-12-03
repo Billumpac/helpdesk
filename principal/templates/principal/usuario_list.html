@@ -1,0 +1,156 @@
+{% extends 'principal/base.html' %}
+
+{% block content %}
+<div class="container py-3">
+    <!-- Navbar Superior de Gestión -->
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div class="d-flex align-items-center gap-3">
+            <h3 class="fw-bold mb-0 text-dark">
+                <i class="bi bi-people-fill text-primary me-2"></i>Gestión de Trabajadores
+            </h3>
+            <a href="{% url 'ticket_list' %}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                <i class="bi bi-list-task me-1"></i> Tickets
+            </a>
+            <a href="{% url 'usuario_list' %}" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold">
+                <i class="bi bi-person-gear me-1"></i> Administración
+            </a>
+        </div>
+        <button class="btn btn-success fw-bold shadow-sm rounded-3" data-bs-toggle="modal" data-bs-target="#modalNuevoUsuario">
+            <i class="bi bi-person-plus-fill me-1"></i> Agregar Empleado
+        </button>
+    </div>
+
+    <!-- Tabla Principal de Usuarios / Empleados -->
+    <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+        <div class="card-body p-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th class="ps-3">ID</th>
+                        <th>Nombre de Usuario</th>
+                        <th>Correo Electrónico</th>
+                        <th>Rol Asignado</th>
+                        <th>Fecha Registro</th>
+                        <th class="text-end pe-3">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in usuarios %}
+                    <tr>
+                        <td class="ps-3 fw-bold">#{{ u.id }}</td>
+                        <td class="fw-semibold">
+                            <i class="bi bi-person-badge me-2 text-secondary"></i>{{ u.username }}
+                        </td>
+                        <td>{{ u.email }}</td>
+                        <td>
+                            {% if u.rol.nombre|lower == 'administrador' %}
+                                <span class="badge bg-danger">{{ u.rol.nombre }}</span>
+                            {% else %}
+                                <span class="badge bg-primary">{{ u.rol.nombre }}</span>
+                            {% endif %}
+                        </td>
+                        <td><small class="text-muted">{{ u.fecha_registro|date:"d/m/Y H:i" }}</small></td>
+                        <td class="text-end pe-3">
+                            <!-- Botón Editar -->
+                            <button class="btn btn-sm btn-outline-warning text-dark me-1 fw-semibold" data-bs-toggle="modal" data-bs-target="#modalEditarUsuario{{ u.id }}">
+                                <i class="bi bi-pencil-square me-1"></i> Editar
+                            </button>
+                            <!-- Botón Eliminar -->
+                            <a href="{% url 'usuario_delete' u.id %}" class="btn btn-sm btn-outline-danger fw-semibold" onclick="return confirm('¿Confirmas la eliminación del trabajador {{ u.username }}?');">
+                                <i class="bi bi-trash-fill me-1"></i> Eliminar
+                            </a>
+                        </td>
+                    </tr>
+
+                    <!-- Modal para Editar Empleado (Generado dinámicamente por usuario) -->
+                    <div class="modal fade" id="modalEditarUsuario{{ u.id }}" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content border-0 shadow">
+                                <div class="modal-header bg-warning text-dark">
+                                    <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2"></i> Editar Trabajador: {{ u.username }}</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <form action="{% url 'usuario_edit' u.id %}" method="POST">
+                                    {% csrf_token %}
+                                    <div class="modal-body p-4 text-start">
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold">Nombre de Usuario</label>
+                                            <input type="text" name="username" class="form-control" value="{{ u.username }}" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold">Correo Corporativo</label>
+                                            <input type="email" name="email" class="form-control" value="{{ u.email }}" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold">Cambiar Contraseña (Opcional)</label>
+                                            <input type="password" name="password" class="form-control" placeholder="Dejar en blanco para mantener la actual">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold">Rol del Sistema</label>
+                                            <select name="rol" class="form-select" required>
+                                                {% for r in roles %}
+                                                    <option value="{{ r.id }}" {% if r.id == u.rol.id %}selected{% endif %}>{{ r.nombre }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer bg-light">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                        <button type="submit" class="btn btn-warning fw-bold">Actualizar Datos</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">No hay empleados registrados en MariaDB.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para Crear Nuevo Empleado -->
+<div class="modal fade" id="modalNuevoUsuario" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title fw-bold"><i class="bi bi-person-plus me-2"></i> Registrar Nuevo Trabajador</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="{% url 'usuario_create' %}" method="POST">
+                {% csrf_token %}
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Nombre de Usuario</label>
+                        <input type="text" name="username" class="form-control" required placeholder="Ej: mrodriguez">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Correo Corporativo</label>
+                        <input type="email" name="email" class="form-control" required placeholder="Ej: mrodriguez@empresa.cl">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Contraseña Inicial</label>
+                        <input type="password" name="password" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Rol del Sistema</label>
+                        <select name="rol" class="form-select" required>
+                            {% for r in roles %}
+                                <option value="{{ r.id }}">{{ r.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-success fw-bold">Guardar Empleado</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
